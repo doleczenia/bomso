@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOMSO BOUTIQUE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fde9f0; --card:#ffffff; --ink:#4a1d33; --muted:#8f6479; --line:#f5d3e1; --accent:#d6336c; --accent-soft:#fde0ec;
+  --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#25101b;--card:#331827;--ink:#fbe8f1;--muted:#c79bb1;--line:#4d2a3d;--accent:#ff7fae;--accent-soft:#4d2a3d;color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans)}
+a{color:var(--accent)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;padding:22px 14px}
+/* LOGO: zamień zawartość .logo na <img src="logo.png" alt="Logo"> */
+.logo{width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:1.6rem var(--serif);overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+header h1{margin:0;font:1.6rem/1.2 var(--serif)}
+header p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+main{padding:22px 0 50px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:20px;overflow:hidden}
+.post-head{display:flex;align-items:center;gap:12px;padding:16px 18px 6px}
+.post-head .logo{width:44px;height:44px;font-size:1.15rem}
+.post-head b{display:block;line-height:1.25}
+.post-head time{color:var(--muted);font-size:.85rem}
+.post-body{padding:6px 18px 14px}
+.post-body h2{font:1.45rem/1.3 var(--serif);margin:.4em 0 .4em}
+.post-body p{margin:.6em 0}
+.post-body a img{display:block}
+.post-body>*:first-child{margin-top:0}
+.post-body img{display:block;width:calc(100% + 36px);max-width:none;margin:14px -18px;height:auto}
+.post-foot{border-top:1px solid var(--line);padding:6px 10px}
+.cbtn{background:none;border:0;font:600 .95rem var(--sans);color:var(--muted);padding:10px 12px;border-radius:8px;cursor:pointer}
+.cbtn:hover{background:var(--accent-soft);color:var(--accent)}
+.comments{padding:6px 18px 18px}
+.note{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:.9rem;color:var(--muted);margin:8px 0 0}
+footer{padding:10px 0 36px;text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="logo" id="logo">M</span>
+  <div><h1 id="site-title">BOMSO BOUTIQUE</h1></div>
+</div></header>
+
+<main><div class="wrap" id="feed"></div></main>
+<footer>© <span id="year"></span> <span id="site-name"></span></footer>
+
+<script>
+/* ============ USTAWIENIA ============ */
+const SITE = {
+  title: "BOMSO BOUTIQUE",
+  // Twój login na GitHubie i nazwa repozytorium, np. "anna123" i "bomso-boutique"
+  owner: "",
+  repo: "",
+  // Na stronie pokażą się tylko Issues z tą etykietą (label). Nie zmieniaj, jeśli nie musisz.
+  label: "post",
+  // Komentarze (Giscus). Zostaw puste, dopóki nie skonfigurujesz.
+  giscus: { repo: "", repoId: "", category: "", categoryId: "" }
+};
+
+/* ============ KOD STRONY (nie musisz zmieniać) ============ */
+const feed = document.getElementById("feed");
+const fmt = d => new Date(d).toLocaleDateString("pl-PL", {day:"numeric", month:"long", year:"numeric"});
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const initial = SITE.title.charAt(0).toUpperCase();
+
+document.title = SITE.title;
+document.getElementById("site-title").textContent = SITE.title;
+document.getElementById("site-name").textContent = SITE.title;
+document.getElementById("logo").textContent = initial;
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function note(msg){ feed.innerHTML = `<p class="note">${msg}</p>`; }
+
+async function load(){
+  if (!SITE.owner || !SITE.repo){
+    note("Wpisz swój login i nazwę repozytorium w sekcji USTAWIENIA w pliku index.html, a tu pojawią się Twoje posty.");
+    return;
+  }
+  note("Wczytuję posty…");
+  try{
+    const url = `https://api.github.com/repos/${SITE.owner}/${SITE.repo}/issues?state=open&creator=${SITE.owner}&labels=${SITE.label}&per_page=30`;
+    const r = await fetch(url, {headers:{Accept:"application/vnd.github.html+json"}});
+    if (!r.ok) throw new Error(r.status);
+    const issues = (await r.json()).filter(i => !i.pull_request);
+    if (!issues.length){ note("Nie ma jeszcze żadnych postów."); return; }
+    feed.innerHTML = issues.map(p => `
+      <article class="post">
+        <div class="post-head">
+          <span class="logo">${initial}</span>
+          <div><b>${esc(SITE.title)}</b><time datetime="${p.created_at}">${fmt(p.created_at)}</time></div>
+        </div>
+        <div class="post-body"><h2>${esc(p.title)}</h2>${p.body_html || ""}</div>
+        <div class="post-foot">
+          <button class="cbtn" data-id="post-${p.number}" aria-expanded="false">💬 Komentarze</button>
+        </div>
+        <div class="comments" hidden></div>
+      </article>`).join("");
+  }catch(e){
+    note("Nie udało się wczytać postów. Sprawdź, czy login i nazwa repozytorium są dobrze wpisane, a repozytorium jest publiczne. Spróbuj też odświeżyć za chwilę.");
+  }
+}
+
+feed.addEventListener("click", e => {
+  const btn = e.target.closest(".cbtn");
+  if (!btn) return;
+  const box = btn.closest(".post").querySelector(".comments");
+  const open = box.hidden;
+  box.hidden = !open;
+  btn.setAttribute("aria-expanded", open);
+  if (!open || box.dataset.loaded) return;
+  box.dataset.loaded = "1";
+  const g = SITE.giscus;
+  if (!g.repo || !g.repoId || !g.categoryId){
+    box.innerHTML = `<p class="note">Komentarze pojawią się tutaj po skonfigurowaniu Giscus (sekcja USTAWIENIA w pliku index.html).</p>`;
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true; s.crossOrigin = "anonymous";
+  Object.entries({
+    "data-repo": g.repo, "data-repo-id": g.repoId,
+    "data-category": g.category, "data-category-id": g.categoryId,
+    "data-mapping": "specific", "data-term": btn.dataset.id,
+    "data-reactions-enabled": "1", "data-input-position": "top",
+    "data-theme": "preferred_color_scheme", "data-lang": "pl"
+  }).forEach(([k,v]) => s.setAttribute(k, v));
+  box.appendChild(s);
+});
+
+load();
+</script>
+</body>
+</html>
