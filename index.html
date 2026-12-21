@@ -9,25 +9,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fde9f0; --card:#ffffff; --ink:#4a1d33; --muted:#8f6479; --line:#f5d3e1; --accent:#d6336c; --accent-soft:#fde0ec;
+  --bg:#fff3f8; --card:#fffafc; --ink:#5a2a43; --muted:#96708a; --line:#fbdfea; --accent:#d9437a; --accent-soft:#ffe9f1;
   --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,sans-serif;
   color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#25101b;--card:#331827;--ink:#fbe8f1;--muted:#c79bb1;--line:#4d2a3d;--accent:#ff7fae;--accent-soft:#4d2a3d;color-scheme:dark}
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans)}
 a{color:var(--accent)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .wrap{max-width:620px;margin:0 auto;padding:0 14px}
+.banner{height:42px;background:#fff3f8 url("banner.png") repeat-x center/auto 100%}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;padding:22px 14px}
 /* LOGO: zamień zawartość .logo na <img src="logo.png" alt="Logo"> */
-.logo{width:120px;height:120px;border-radius:6px;background:#fbd5e5;color:#b0245a;display:grid;place-items:center;font:3rem var(--serif);overflow:hidden;flex:none}
+.logo{width:120px;height:120px;border-radius:6px;background:#fee4ee;color:#c0336a;display:grid;place-items:center;font:3rem var(--serif);overflow:hidden;flex:none}
 .logo img{width:100%;height:100%;object-fit:contain}
 header h1{margin:0;font:1.9rem/1.2 var(--serif)}
 header p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.contact{display:inline-block;margin-top:6px;font-size:.95rem;font-weight:500;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.contact:hover{text-decoration:underline}
 main{padding:22px 0 50px}
 .post{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:20px;overflow:hidden}
 .post-head{display:flex;align-items:center;gap:12px;padding:16px 18px 6px}
@@ -49,9 +49,10 @@ footer{padding:10px 0 36px;text-align:center;color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
+<div class="banner" role="img" aria-label="Ozdobny baner"></div>
 <header><div class="wrap">
   <span class="logo" id="logo">M</span>
-  <div><h1 id="site-title">BOMSO BOUTIQUE</h1></div>
+  <div><h1 id="site-title">BOMSO BOUTIQUE</h1><a class="contact" href="mailto:doleczeniapowiedzialam@gmail.com">Kontakt: doleczeniapowiedzialam@gmail.com</a></div>
 </div></header>
 
 <main><div class="wrap" id="feed"></div></main>
