@@ -61,12 +61,9 @@ footer{padding:10px 0 36px;text-align:center;color:var(--muted);font-size:.9rem}
 /* ============ USTAWIENIA ============ */
 const SITE = {
   title: "BOMSO BOUTIQUE",
+  // Twój login na GitHubie i nazwa repozytorium, np. "anna123" i "bomso-boutique"
   owner: "doleczenia",
   repo: "bomso",
-  // Na stronie pokażą się tylko Issues z tą etykietą (label). Nie zmieniaj, jeśli nie musisz.
-  label: "post",
-  // Komentarze (Giscus). Zostaw puste, dopóki nie skonfigurujesz.
-  giscus: { repo: "", repoId: "", category: "", categoryId: "" }
 };
 
 /* ============ KOD STRONY (nie musisz zmieniać) ============ */
@@ -90,7 +87,7 @@ async function load(){
   }
   note("Wczytuję posty…");
   try{
-    const url = `https://api.github.com/repos/${SITE.owner}/${SITE.repo}/issues?state=open&creator=${SITE.owner}&labels=${SITE.label}&per_page=30`;
+    const url = `https://api.github.com/repos/${SITE.owner}/${SITE.repo}/issues?state=open&creator=${SITE.owner}&per_page=30`;
     const r = await fetch(url, {headers:{Accept:"application/vnd.github.html+json"}});
     if (!r.ok) throw new Error(r.status);
     const issues = (await r.json()).filter(i => !i.pull_request);
@@ -102,42 +99,11 @@ async function load(){
           <div><b>${esc(SITE.title)}</b><time datetime="${p.created_at}">${fmt(p.created_at)}</time></div>
         </div>
         <div class="post-body"><h2>${esc(p.title)}</h2>${p.body_html || ""}</div>
-        <div class="post-foot">
-          <button class="cbtn" data-id="post-${p.number}" aria-expanded="false">💬 Komentarze</button>
-        </div>
-        <div class="comments" hidden></div>
       </article>`).join("");
   }catch(e){
     note("Nie udało się wczytać postów. Sprawdź, czy login i nazwa repozytorium są dobrze wpisane, a repozytorium jest publiczne. Spróbuj też odświeżyć za chwilę.");
   }
 }
-
-feed.addEventListener("click", e => {
-  const btn = e.target.closest(".cbtn");
-  if (!btn) return;
-  const box = btn.closest(".post").querySelector(".comments");
-  const open = box.hidden;
-  box.hidden = !open;
-  btn.setAttribute("aria-expanded", open);
-  if (!open || box.dataset.loaded) return;
-  box.dataset.loaded = "1";
-  const g = SITE.giscus;
-  if (!g.repo || !g.repoId || !g.categoryId){
-    box.innerHTML = `<p class="note">Komentarze pojawią się tutaj po skonfigurowaniu Giscus (sekcja USTAWIENIA w pliku index.html).</p>`;
-    return;
-  }
-  const s = document.createElement("script");
-  s.src = "https://giscus.app/client.js";
-  s.async = true; s.crossOrigin = "anonymous";
-  Object.entries({
-    "data-repo": g.repo, "data-repo-id": g.repoId,
-    "data-category": g.category, "data-category-id": g.categoryId,
-    "data-mapping": "specific", "data-term": btn.dataset.id,
-    "data-reactions-enabled": "1", "data-input-position": "top",
-    "data-theme": "preferred_color_scheme", "data-lang": "pl"
-  }).forEach(([k,v]) => s.setAttribute(k, v));
-  box.appendChild(s);
-});
 
 load();
 </script>
