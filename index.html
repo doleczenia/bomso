@@ -24,14 +24,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 header{background:var(--card);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;padding:22px 14px}
 /* LOGO: zamień zawartość .logo na <img src="logo.png" alt="Logo"> */
-.logo{width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:1.6rem var(--serif);overflow:hidden;flex:none}
-.logo img{width:100%;height:100%;object-fit:cover}
-header h1{margin:0;font:1.6rem/1.2 var(--serif)}
+.logo{width:120px;height:120px;border-radius:6px;background:#fbd5e5;color:#b0245a;display:grid;place-items:center;font:3rem var(--serif);overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:contain}
+header h1{margin:0;font:1.9rem/1.2 var(--serif)}
 header p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
 main{padding:22px 0 50px}
 .post{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:20px;overflow:hidden}
 .post-head{display:flex;align-items:center;gap:12px;padding:16px 18px 6px}
-.post-head .logo{width:44px;height:44px;font-size:1.15rem}
+.post-head .logo{width:64px;height:64px;font-size:1.6rem}
 .post-head b{display:block;line-height:1.25}
 .post-head time{color:var(--muted);font-size:.85rem}
 .post-body{padding:6px 18px 14px}
@@ -64,6 +64,8 @@ const SITE = {
   // Twój login na GitHubie i nazwa repozytorium, np. "anna123" i "bomso-boutique"
   owner: "doleczenia",
   repo: "bomso",
+  // Nazwa pliku z logo wgranego do repozytorium, np. "logo.png". Puste = pokaże się litera.
+  logo: "logo.png"
 };
 
 /* ============ KOD STRONY (nie musisz zmieniać) ============ */
@@ -71,11 +73,12 @@ const feed = document.getElementById("feed");
 const fmt = d => new Date(d).toLocaleDateString("pl-PL", {day:"numeric", month:"long", year:"numeric"});
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const initial = SITE.title.charAt(0).toUpperCase();
+const logoHTML = SITE.logo ? `<img src="${SITE.logo}" alt="">` : initial;
 
 document.title = SITE.title;
 document.getElementById("site-title").textContent = SITE.title;
 document.getElementById("site-name").textContent = SITE.title;
-document.getElementById("logo").textContent = initial;
+document.getElementById("logo").innerHTML = logoHTML;
 document.getElementById("year").textContent = new Date().getFullYear();
 
 function note(msg){ feed.innerHTML = `<p class="note">${msg}</p>`; }
@@ -95,7 +98,7 @@ async function load(){
     feed.innerHTML = issues.map(p => `
       <article class="post">
         <div class="post-head">
-          <span class="logo">${initial}</span>
+          <span class="logo">${logoHTML}</span>
           <div><b>${esc(SITE.title)}</b><time datetime="${p.created_at}">${fmt(p.created_at)}</time></div>
         </div>
         <div class="post-body"><h2>${esc(p.title)}</h2>${p.body_html || ""}</div>
